@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>BlueZap — Bluetooth TV Remote</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <link rel="apple-touch-icon" href="/static/icon.svg" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1>BlueZap TV Remote</h1>
+          <p class="subtitle">Bluetooth BLE GATT &amp; Serial SPP Smart TV Controller</p>
+        </div>
+      </div>
+      <div class="topbar-status">
+        <span id="ws-pill" class="pill pill-muted">WS Connecting...</span>
+        <span id="conn-pill" class="pill pill-offline">Disconnected</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- LEFT: PHYSICAL TV REMOTE -->
+      <section class="remote-column mobile-view active" data-mobile-view="remote" aria-label="TV Remote Control">
+        <div class="remote-chassis">
+          <div class="remote-top-bar">
+            <span class="ir-led" id="tx-led" title="Transmit indicator"></span>
+            <span class="remote-model">BLUEZAP BT-1</span>
+            <span class="bt-dot" id="bt-led" title="Bluetooth link"></span>
+          </div>
+
+          <!-- OLED Status Display -->
+          <div class="oled-screen" id="oled-screen">
+            <div class="oled-row oled-meta">
+              <span id="oled-power" class="badge-on">ON</span>
+              <span id="oled-source">HDMI 1 / TV</span>
+              <span id="oled-mode">NO LINK</span>
+            </div>
+            <div class="oled-channel-wrap">
+              <div class="oled-ch-num" id="oled-channel">CH 003</div>
+              <div class="oled-ch-name" id="oled-channel-name">Discovery HD</div>
+            </div>
+            <div class="oled-row oled-vol-row">
+              <span id="oled-vol-label">VOL 24%</span>
+              <div class="vol-bar-track">
+                <div class="vol-bar-fill" id="oled-vol-bar" style="width: 24%;"></div>
+              </div>
+              <span id="oled-mute" class="mute-flag hidden">MUTED</span>
+            </div>
+          </div>
+
+          <!-- Power / Input / Mute -->
+          <div class="btn-row btn-row-3">
+            <button class="r-btn r-btn-power" data-cmd="POWER" title="Power (P)">
+              <span class="icon">⏻</span>
+              <span class="lbl">POWER</span>
+            </button>
+            <button class="r-btn" data-cmd="INPUT" title="Input / Source (I)">
+              <span class="icon">⇥</span>
+              <span class="lbl">SOURCE</span>
+            </button>
+            <button class="r-btn" data-cmd="MUTE" title="Mute (M)">
+              <span class="icon">🔇</span>
+              <span class="lbl">MUTE</span>
+            </button>
+          </div>
+
+          <!-- Number Pad -->
+          <div class="numpad-grid">
+            <button class="r-btn r-num" data-cmd="DIGIT_1">1</button>
+            <button class="r-btn r-num" data-cmd="DIGIT_2">2</button>
+            <button class="r-btn r-num" data-cmd="DIGIT_3">3</button>
+            <button class="r-btn r-num" data-cmd="DIGIT_4">4</button>
+            <button class="r-btn r-num" data-cmd="DIGIT_5">5</button>
+            <button class="r-btn r-num" data-cmd="DIGIT_6">6</button>
+            <button class="r-btn r-num" data-cmd="DIGIT_7">7</button>
+            <button class="r-btn r-num" data-cmd="DIGIT_8">8</button>
+            <button class="r-btn r-num" data-cmd="DIGIT_9">9</button>
+            <button class="r-btn r-fn" data-cmd="PREV_CH" title="Previous Channel (Backspace)">PREV</button>
+            <button class="r-btn r-num" data-cmd="DIGIT_0">0</button>
+            <button class="r-btn r-fn" data-cmd="GUIDE" title="TV Guide">GUIDE</button>
+          </div>
+
+          <!-- Volume & Channel Rockers -->
+          <div class="rocker-section">
+            <div class="rocker">
+              <button class="r-btn rocker-top" data-cmd="VOL_UP" title="Volume Up (+)">+</button>
+              <div class="rocker-label">VOL</div>
+              <button class="r-btn rocker-bottom" data-cmd="VOL_DOWN" title="Volume Down (-)">−</button>
+            </div>
+
+            <div class="center-mini-stack">
+              <button class="r-btn r-mini" data-cmd="INFO">INFO</button>
+              <button class="r-btn r-mini" data-cmd="MENU">MENU</button>
+            </div>
+
+            <div class="rocker rocker-ch">
+              <button class="r-btn rocker-top" data-cmd="CH_UP" title="Channel Up (PageUp / Up)">▲</button>
+              <div class="rocker-label">CH</div>
+              <button class="r-btn rocker-bottom" data-cmd="CH_DOWN" title="Channel Down (PageDown / Down)">▼</button>
+            </div>
+          </div>
+
+          <!-- D-Pad Navigation -->
+          <div class="dpad-area">
+            <div class="dpad-ring">
+              <button class="r-btn dpad-up" data-cmd="UP" aria-label="Up">▲</button>
+              <button class="r-btn dpad-left" data-cmd="LEFT" aria-label="Left">◀</button>
+              <button class="r-btn dpad-ok" data-cmd="OK" title="OK / Tune Channel (Enter)">OK</button>
+              <button class="r-btn dpad-right" data-cmd="RIGHT" aria-label="Right">▶</button>
+              <button class="r-btn dpad-down" data-cmd="DOWN" aria-label="Down">▼</button>
+            </div>
+            <div class="dpad-corners">
+              <button class="r-btn r-corner" data-cmd="BACK" title="Back (Esc)">BACK</button>
+              <button class="r-btn r-corner" data-cmd="HOME" title="Smart Home">HOME</button>
+              <button class="r-btn r-corner" data-cmd="EXIT">EXIT</button>
+            </div>
+          </div>
+
+          <!-- Media & Color Keys -->
+          <div class="btn-row btn-row-4">
+            <button class="r-btn r-media" data-cmd="REWIND" title="Rewind">⏪</button>
+            <button class="r-btn r-media" data-cmd="PLAY_PAUSE" title="Play/Pause">⏯</button>
+            <button class="r-btn r-media" data-cmd="FAST_FORWARD" title="Fast Forward">⏩</button>
+            <button class="r-btn r-media" data-cmd="STOP" title="Stop">⏹</button>
+          </div>
+
+          <div class="color-row">
+            <button class="color-dot dot-red" data-cmd="RED" aria-label="Red button"></button>
+            <button class="color-dot dot-green" data-cmd="GREEN" aria-label="Green button"></button>
+            <button class="color-dot dot-yellow" data-cmd="YELLOW" aria-label="Yellow button"></button>
+            <button class="color-dot dot-blue" data-cmd="BLUE" aria-label="Blue button"></button>
+          </div>
+
+          <div class="keyboard-hint">
+            Keyboard: <code>0–9</code> Channel · <code>PgUp/PgDn</code> CH± · <code>+/-</code> VOL± · <code>M</code> Mute · <code>P</code> Power
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: BLUETOOTH, FAVORITES, GATT & TELEMETRY -->
+      <section class="panel-column">
+        <!-- Mobile Phone QR Access -->
+        <div class="card mobile-qr-card mobile-view" data-mobile-view="bluetooth">
+          <div class="card-header">
+            <h2>Use on Mobile Phone</h2>
+            <button id="btn-copy-url" class="btn btn-sm btn-secondary">Copy URL</button>
+          </div>
+          <div class="qr-layout">
+            <div id="mobile-qr" class="qr-box" aria-label="Mobile Remote QR Code">Loading QR...</div>
+            <div class="qr-info">
+              <div id="mobile-url-list" class="mobile-url-list">Detecting Wi-Fi IP...</div>
+              <p class="muted-note">Connect your phone to the same Wi-Fi network, scan this QR code, and tap <strong>Add to Home Screen</strong> for a full-screen mobile remote app.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Adapter Diagnostics -->
+        <div class="card mobile-view" data-mobile-view="bluetooth">
+          <div class="card-header">
+            <h2>Bluetooth Adapter &amp; Connection</h2>
+            <div class="header-actions">
+              <button id="btn-radio-on" class="btn btn-sm btn-secondary">Turn BT ON</button>
+              <button id="btn-disconnect" class="btn btn-sm btn-danger hidden">Disconnect</button>
+            </div>
+          </div>
+          <div id="adapter-info" class="adapter-box">Checking Windows Bluetooth adapter...</div>
+          <div class="scan-controls">
+            <button id="btn-scan" class="btn btn-primary">Scan Bluetooth Devices</button>
+            <button id="btn-sim" class="btn btn-accent">Virtual TV Simulator</button>
+          </div>
+
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="ble">BLE Nearby (<span id="count-ble">0</span>)</button>
+            <button class="tab" data-tab="classic">Paired / Classic (<span id="count-classic">0</span>)</button>
+            <button class="tab" data-tab="serial">Serial / IR Ports (<span id="count-serial">0</span>)</button>
+          </div>
+
+          <div id="device-list" class="device-list">
+            <div class="empty-state">Click <strong>Scan Bluetooth Devices</strong> to find Smart TVs, BLE receivers, or Bluetooth COM ports — or launch the <strong>Virtual TV Simulator</strong> to test channel controls immediately.</div>
+          </div>
+        </div>
+
+        <!-- Quick Channel Favorites -->
+        <div class="card mobile-view" data-mobile-view="favorites">
+          <div class="card-header">
+            <h2>Quick Channel Favorites</h2>
+            <form id="fav-form" class="inline-form">
+              <input id="fav-ch" type="number" min="1" max="999" placeholder="CH #" required />
+              <input id="fav-name" type="text" maxlength="24" placeholder="Channel name" required />
+              <button type="submit" class="btn btn-sm btn-primary">+ Add</button>
+            </form>
+          </div>
+          <div id="favorites-grid" class="favorites-grid"></div>
+        </div>
+
+        <!-- GATT Explorer & Key Mapping -->
+        <div class="card mobile-view" data-mobile-view="settings">
+          <div class="card-header">
+            <h2>BLE GATT &amp; Payload Settings</h2>
+            <div class="header-actions">
+              <select id="payload-format" title="Payload format">
+                <option value="text">Text (KEY_CHUP)</option>
+                <option value="json">JSON ({"command":...})</option>
+                <option value="hex">Hex Bytes (E0 E0 48 B7)</option>
+              </select>
+              <label class="checkbox-lbl">
+                <input type="checkbox" id="append-newline" checked />
+                <span>\n</span>
+              </label>
+              <button id="btn-save-format" class="btn btn-sm btn-secondary">Save</button>
+            </div>
+          </div>
+
+          <div id="gatt-section" class="gatt-section">
+            <div class="muted-note">Connect to a BLE device to inspect its writable GATT characteristics, or customize keycodes below for Serial/BLE bridges.</div>
+          </div>
+
+          <details class="keymap-details">
+            <summary>Customize Channel &amp; Remote Keycodes</summary>
+            <div id="keymap-editor" class="keymap-editor"></div>
+            <button id="btn-save-keymap" class="btn btn-sm btn-primary" style="margin-top: 10px;">Save Keycodes</button>
+          </details>
+        </div>
+
+        <!-- Live Telemetry Log -->
+        <div class="card mobile-view" data-mobile-view="settings">
+          <div class="card-header">
+            <h2>Live Bluetooth &amp; Command Log</h2>
+            <button id="btn-clear-log" class="btn btn-sm btn-secondary">Clear</button>
+          </div>
+          <div id="log-feed" class="log-feed"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile Navigation">
+    <button class="mobile-nav-btn active" data-mobile-tab="remote">
+      <span class="nav-ico">📺</span>
+      <span>Remote</span>
+    </button>
+    <button class="mobile-nav-btn" data-mobile-tab="favorites">
+      <span class="nav-ico">⭐</span>
+      <span>Channels</span>
+    </button>
+    <button class="mobile-nav-btn" data-mobile-tab="bluetooth">
+      <span class="nav-ico">📶</span>
+      <span>Bluetooth</span>
+    </button>
+    <button class="mobile-nav-btn" data-mobile-tab="settings">
+      <span class="nav-ico">⚙️</span>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
